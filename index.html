@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RentSpace — Rentals made easy</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="container">
+    <h1>RentSpace</h1>
+    <nav>
+      <a href="#collections">Collections</a>
+      <a href="#open-a-shop">Open a Shop</a>
+      <a href="#booking">Booking</a>
+      <a href="#profile">Profile</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="hero" class="card">
+      <h2>Borrow, Use, Return — Simple.</h2>
+      <p>A marketplace where anyone can list an item—even just one dress—and rent safely.</p>
+      <button id="ctaOpenShop">Open your shop</button>
+    </section>
+
+    <section id="collections" class="card">
+      <h3>Featured Collections</h3>
+      <div id="collectionGrid" class="grid"></div>
+    </section>
+
+    <section id="open-a-shop" class="card">
+      <h3>Open a Shop</h3>
+      <p>Upload your shop logo, add a QR code for payments, and list items with price per day.</p>
+      <a class="btn" href="./vendor-onboarding.html">Start Onboarding</a>
+    </section>
+
+    <section id="booking" class="card">
+      <h3>Booking</h3>
+      <label>Pick-up date: <input type="date" id="startDate"></label>
+      <label>Return date: <input type="date" id="endDate"></label>
+      <button id="bookBtn">Confirm Booking</button>
+      <p id="bookResult"></p>
+    </section>
+
+    <section id="profile" class="card">
+      <h3>Your Profile (no sign-up required)</h3>
+      <label>Email: <input type="email" id="email"></label>
+      <label>Phone: <input type="tel" id="phone"></label>
+      <button id="saveProfile">Save</button>
+      <p id="profileSaved" class="muted"></p>
+    </section>
+  </main>
+
+  <footer class="container muted">
+    © <span id="year"></span> RentSpace
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
