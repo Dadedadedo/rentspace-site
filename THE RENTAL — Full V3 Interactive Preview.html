@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE RENTAL (V3) — Full Interactive Preview</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond, Inter, Noto Sans Thai, Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#F5F0E8',
+            champagne: '#E8DED0',
+            gold: '#A68A57',
+            charcoal: '#171615',
+            warmgrey: '#77716A',
+            paper: '#FAF7F2',
+            linegreen: '#06C755',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', '"Noto Sans Thai"', 'serif'],
+            sans: ['Inter', '"Noto Sans Thai"', '"Noto Sans JP"', 'system-ui', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #F5F0E8; color: #171615; }
+    .arch-hero {
+      border-radius: 9999px 9999px 24px 24px;
+      border: 1px solid #171615;
+      padding: 10px;
+      background-color: #FAF7F2;
+      box-shadow: 0 24px 60px -24px rgba(23, 22, 21, 0.14);
+    }
+    .arch-hero-inner {
+      border-radius: 9999px 9999px 16px 16px;
+      border: 1px solid #A68A57;
+      background: linear-gradient(180deg, #FDFBF7 0%, #F5F0E8 100%);
+    }
+    .arch-card {
+      border-radius: 9999px 9999px 10px 10px;
+      border: 1px solid #A68A57;
+      overflow: hidden;
+      background-color: #FAF7F2;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .arch-card:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -14px rgba(23,22,21,0.18); }
+    .arch-card:hover img { transform: scale(1.06); }
+    .arch-card img, .product-img-zoom { transition: transform 0.55s cubic-bezier(0.22,1,0.36,1); }
+    .product-card:hover .product-img-zoom { transform: scale(1.06); }
+    .gogo-brick-plaza {
+      background-color: #EDE4D8;
+      background-image:
+        linear-gradient(335deg, #E3D7C7 23px, transparent 23px),
+        linear-gradient(155deg, #DACBB8 23px, transparent 23px);
+      background-size: 56px 56px;
+    }
+    @keyframes floatSlow { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
+    .animate-float { animation: floatSlow 3.4s ease-in-out infinite; }
+    @keyframes walkX { 0%,100%{transform:translateX(-6px);} 50%{transform:translateX(10px);} }
+    .animate-walk { animation: walkX 6s ease-in-out infinite; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
+    .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-champagne">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+      <button onclick="switchMainView('home')" class="flex flex-col items-start leading-none text-left shrink-0">
+        <span class="font-serif text-2xl sm:text-3xl tracking-[0.14em] font-medium text-charcoal">THE RENTAL</span>
+        <span class="text-[9px] tracking-[0.24em] uppercase text-warmgrey mt-0.5 hidden sm:block">More Looks. Less Waste.</span>
+      </button>
+
+      <nav class="hidden lg:flex items-center gap-5 text-[11px] tracking-[0.13em] uppercase font-medium text-charcoal/80">
+        <button onclick="switchMainView('home')" id="nav-home" class="nav-link hover:text-gold pb-0.5 border-b border-gold text-charcoal" data-i18n="nav_home">Home</button>
+        <button onclick="switchMainView('cart')" id="nav-cart" class="nav-link hover:text-gold pb-0.5 flex items-center gap-1.5">
+          <span data-i18n="nav_cart">My Cart</span>
+          <span id="navCartBadge" class="px-1.5 py-0.2 rounded-full bg-charcoal text-ivory text-[9px] font-semibold">0</span>
+        </button>
+        <button onclick="switchMainView('tracking')" id="nav-tracking" class="nav-link hover:text-gold pb-0.5 flex items-center gap-1.5">
+          <span data-i18n="nav_tracking">Order Tracking</span>
+          <span id="navTrackBadge" class="px-1.5 py-0.2 rounded-full bg-gold text-ivory text-[9px] font-semibold">1</span>
+        </button>
+        <button onclick="switchMainView('community')" id="nav-community" class="nav-link hover:text-gold pb-0.5" data-i18n="nav_community">Community</button>
+        <button onclick="switchMainView('lender')" id="nav-lender" class="nav-link hover:text-gold pb-0.5" data-i18n="nav_lender">Lender Mode</button>
+        <button onclick="switchMainView('business')" id="nav-business" class="nav-link hover:text-gold pb-0.5" data-i18n="nav_business">Join as Business</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Language Switcher -->
+        <div class="relative" id="langWrap">
+          <button type="button" onclick="toggleLangMenu()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-champagne bg-paper hover:border-gold text-[10px] tracking-[0.12em] uppercase font-medium">
+            <i data-lucide="globe" class="w-3 h-3 text-gold"></i>
+            <span id="langLabel">English</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 text-warmgrey"></i>
+          </button>
+          <div id="langMenu" class="hidden absolute right-0 mt-2 w-32 rounded-2xl bg-paper border border-champagne shadow-xl py-1.5 z-50 text-xs">
+            <button onclick="setLanguage('th')" class="w-full px-3.5 py-2 text-left hover:bg-champagne/60 flex justify-between"><span>ไทย</span><span class="text-warmgrey">TH</span></button>
+            <button onclick="setLanguage('en')" class="w-full px-3.5 py-2 text-left hover:bg-champagne/60 flex justify-between"><span>English</span><span class="text-warmgrey">EN</span></button>
+            <button onclick="setLanguage('ja')" class="w-full px-3.5 py-2 text-left hover:bg-champagne/60 flex justify-between"><span>日本語</span><span class="text-warmgrey">JP</span></button>
+          </div>
+        </div>
+        <!-- Hamburger -->
+        <button onclick="toggleDrawer(true)" aria-label="Menu" class="p-2 rounded-full hover:bg-champagne/70">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HAMBURGER DRAWER (Includes Profile Settings & Demo Reset) -->
+  <div id="mobileDrawer" class="hidden fixed inset-0 z-50 bg-charcoal/45 backdrop-blur-[2px]">
+    <div class="ml-auto w-72 max-w-[85vw] h-full bg-ivory border-l border-champagne p-6 flex flex-col justify-between shadow-2xl">
+      <div class="space-y-6">
+        <div class="flex items-center justify-between border-b border-champagne pb-4">
+          <span class="font-serif text-2xl tracking-[0.12em]">THE RENTAL</span>
+          <button onclick="toggleDrawer(false)" class="p-1.5 rounded-full hover:bg-champagne"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <nav class="flex flex-col gap-3.5 text-xs tracking-[0.15em] uppercase font-medium">
+          <button onclick="switchMainView('home');toggleDrawer(false)" class="text-left hover:text-gold">Home</button>
+          <button onclick="switchMainView('cart');toggleDrawer(false)" class="text-left hover:text-gold">My Cart</button>
+          <button onclick="switchMainView('tracking');toggleDrawer(false)" class="text-left hover:text-gold">Order Tracking</button>
+          <button onclick="switchMainView('community');toggleDrawer(false)" class="text-left hover:text-gold">Community</button>
+          <button onclick="switchMainView('lender');toggleDrawer(false)" class="text-left hover:text-gold">Lender Mode</button>
+          <button onclick="switchMainView('business');toggleDrawer(false)" class="text-left hover:text-gold">Join as Business</button>
+          <hr class="border-champagne my-1" />
+          <button onclick="openProfileSettings();toggleDrawer(false)" class="text-left text-gold hover:underline flex items-center gap-2">
+            <i data-lucide="settings" class="w-3.5 h-3.5"></i> Profile Settings
+          </button>
+        </nav>
+      </div>
+      <div class="border-t border-champagne pt-4 space-y-2">
+        <button onclick="resetDemoData()" class="w-full py-2 rounded-full border border-champagne text-[10px] uppercase tracking-[0.14em] text-warmgrey hover:border-charcoal hover:text-charcoal">Reset Demo Data</button>
+        <p class="text-[10px] text-warmgrey text-center">Thailand • THB (฿) • Asia/Bangkok</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: HOME                                                          -->
+  <!-- ===================================================================== -->
+  <main id="view-home" class="flex-1 w-full">
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-10">
+      <div class="arch-hero">
+        <div class="arch-hero-inner px-6 sm:px-14 pt-12 sm:pt-16 pb-10 sm:pb-14 text-center space-y-5">
+          <p class="text-[10px] tracking-[0.26em] uppercase text-gold font-medium" data-i18n="hero_eyebrow">All Thailand's fashion rental products in one place</p>
+          <h1 class="font-serif text-4xl sm:text-6xl leading-[1.06] font-normal text-charcoal" data-i18n="hero_title">What are you dressing for?</h1>
+          <p class="text-sm text-warmgrey max-w-xl mx-auto font-light" data-i18n="hero_sub">Discover verified Thai fashion rental boutiques & P2P closets across Thailand.</p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button onclick="openLocationModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-gold bg-paper hover:bg-champagne/60 text-xs font-medium">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gold"></i>
+              <span id="heroLocationLabel">Thailand</span>
+            </button>
+            <input id="heroEventDate" type="date" onchange="renderCuratedGrid()" class="px-4 py-2 rounded-full border border-champagne bg-paper text-xs text-charcoal focus:outline-none focus:border-gold" />
+          </div>
+
+          <form onsubmit="handleHeroSearch(event)" class="max-w-2xl mx-auto pt-2 space-y-3.5">
+            <div class="flex flex-col sm:flex-row gap-2 p-2 rounded-2xl sm:rounded-full bg-white border border-champagne shadow-sm">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-warmgrey absolute left-4 top-1/2 -translate-y-1/2"></i>
+                <input id="heroSearchInput" type="text" placeholder="Search outfits, bags, shoes, cameras, shops..." class="w-full pl-11 pr-4 py-2 bg-transparent text-sm focus:outline-none" />
+              </div>
+              <button type="submit" class="px-7 py-2 rounded-full bg-charcoal hover:bg-gold text-ivory text-xs tracking-[0.15em] uppercase font-medium transition-colors">Search</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5" id="heroOccasionPills"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Miniature Closet Doors -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="text-center mb-8">
+        <p class="text-[10px] tracking-[0.26em] uppercase text-gold font-medium">Miniature Closet Doors</p>
+        <h2 class="font-serif text-3xl text-charcoal">Browse by Category</h2>
+      </div>
+      <div class="flex md:grid md:grid-cols-5 gap-4 overflow-x-auto no-scrollbar pb-2" id="categoryArches"></div>
+    </section>
+
+    <!-- Curated Outfits: All Occasions • All Shops -->
+    <section id="curatedSection" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 border-t border-champagne space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="text-[10px] tracking-[0.26em] uppercase text-gold font-medium">Curated Outfits</p>
+          <h2 class="font-serif text-3xl sm:text-4xl text-charcoal" id="curatedHeading">All Occasions • All Shops</h2>
+          <p class="text-xs text-warmgrey mt-1" id="homeDeliveryNote">Select a specific location in Thailand to sort by actual road distance & see estimated delivery fees.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="toggleSavedOnly()" id="savedOnlyBtn" class="px-4 py-2 rounded-full border border-champagne bg-paper text-[11px] uppercase tracking-[0.1em] inline-flex items-center gap-1.5 hover:border-gold">
+            <i data-lucide="heart" class="w-3.5 h-3.5 text-gold"></i> Saved (<span id="savedCountLabel">0</span>)
+          </button>
+          <select id="homeSortSelect" onchange="renderCuratedGrid()" class="px-3.5 py-2 rounded-full bg-paper border border-champagne text-xs focus:outline-none focus:border-gold">
+            <option value="recommended">Recommended</option>
+            <option value="nearest">Nearest (Actual Road Distance)</option>
+            <option value="lowest_delivery">Lowest Delivery Fee</option>
+            <option value="price_low">Price: Low to High</option>
+          </select>
+        </div>
+      </div>
+      <div id="curatedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: SHOPEE-STYLE MY CART                                          -->
+  <!-- ===================================================================== -->
+  <main id="view-cart" class="hidden flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-10 space-y-6 pb-32">
+    <div class="border-b border-champagne pb-4">
+      <p class="text-[10px] tracking-[0.26em] uppercase text-gold font-medium">Grouped by Shop</p>
+      <h1 class="font-serif text-3xl sm:text-4xl text-charcoal">My Cart</h1>
+    </div>
+    <div class="bg-paper rounded-2xl border border-champagne p-4 space-y-2">
+      <div class="flex justify-between text-xs font-medium">
+        <span id="freeDelLabel">Add ฿2,000 more for Free Messenger Delivery</span>
+        <span id="freeDelPct" class="text-gold">0%</span>
+      </div>
+      <div class="h-2 rounded-full bg-champagne overflow-hidden">
+        <div id="freeDelBar" class="h-full bg-gold transition-all" style="width:0%"></div>
+      </div>
+    </div>
+    <div id="cartGroupsContainer" class="space-y-4"></div>
+    <div class="fixed bottom-0 inset-x-0 z-30 bg-paper/95 backdrop-blur-md border-t border-champagne shadow-2xl">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+          <input type="checkbox" id="cartSelectAll" onchange="toggleCartSelectAll(this.checked)" class="w-4 h-4 accent-charcoal" />
+          <span>Select All (<span id="cartSelectedCount">0</span>)</span>
+        </label>
+        <div class="flex items-center gap-4 ml-auto">
+          <div class="text-right">
+            <p class="text-[10px] uppercase tracking-[0.12em] text-warmgrey">Total Due</p>
+            <p id="cartSubtotalText" class="font-serif text-2xl text-charcoal leading-none">฿0</p>
+          </div>
+          <button onclick="checkoutSelectedCart()" class="px-7 py-3 rounded-full bg-charcoal hover:bg-gold text-ivory text-xs tracking-[0.16em] uppercase font-medium">Checkout</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: ORDER TRACKING (Read-Only for Users)                          -->
+  <!-- ===================================================================== -->
+  <main id="view-tracking" class="hidden flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-10 space-y-6">
+    <div class="border-b border-champagne pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <p class="text-[10px] tracking-[0.26em] uppercase text-gold font-medium">Read-Only Live Sync</p>
+        <h1 class="font-serif text-3xl sm:text-4xl text-charcoal">Order Tracking</h1>
+        <p class="text-xs text-warmgrey mt-1">Customers can only view live statuses synced from each store's Admin Dashboard.</p>
+      </div>
+      <label class="inline-flex items-center gap-2 text-[11px] px-3 py-1.5 rounded-full bg-paper border border-champagne cursor-pointer">
+        <input type="checkbox" id="simAdminToggle" onchange="renderTracking()" class="accent-gold" />
+        <span>Demo Mode: Show Admin Simulator</span>
+      </label>
+    </div>
+    <div id="trackingOrdersList" class="space-y-6"></div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: COMMUNITY (Go-Go Town! Plaza + Forum & Reviews)               -->
+  <!-- ===================================================================== -->
+  <main id="view-community" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-10 space-y-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-champagne pb-4">
+      <div>
+        <p class="text-[10px] tracking-[0.26em] uppercase text-gold font-medium">Go-Go Town! Plaza</p>
+        <h1 class="font-serif text-3xl sm:text-4xl text-charcoal">THE RENTAL Town Community</h1>
+      </div>
+      <div class="flex items-center gap-2 bg-paper px-4 py-2 rounded-full border border-champagne text-xs font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+        <span>128 Players Online in Town</span>
+      </div>
+    </div>
+
+    <section class="gogo-brick-plaza rounded-3xl border border-gold/50 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="gogoTownBuildings"></div>
+      <div class="pt-5 border-t border-gold/30 grid grid-cols-2 md:grid-cols-4 gap-4 items-center text-[11px]">
+        <div class="bg-paper rounded-2xl p-3 border border-champagne shadow-sm flex items-center gap-2.5 animate-walk">
+          <div class="w-9 h-9 rounded-full bg-charcoal text-ivory font-serif flex items-center justify-center shrink-0">PS</div>
+          <div><p class="font-medium">@ploy.bkk</p><p class="text-warmgrey">"Fast delivery in Silom!"</p></div>
+        </div>
+        <div class="text-center text-warmgrey font-medium">⛱️ 🪑 Plaza Seating</div>
+        <div class="bg-paper rounded-2xl p-3 border border-champagne shadow-sm flex items-center gap-2.5 animate-walk" style="animation-delay:1s">
+          <div class="w-9 h-9 rounded-full bg-gold text-ivory font-serif flex items-center justify-center shrink-0">MT</div>
+          <div><p class="font-medium">@miki_jp</p><p class="text-warmgrey">"Love the silk gowns."</p></div>
+        </div>
+        <div class="text-center text-warmgrey font-medium">🛵 Express Courier Lane</div>
+      </div>
+    </section>
+
+    <div class="grid lg:grid-cols-12 gap-6">
+      <form onsubmit="submitReview(event)" class="lg:col-span-5 bg-paper rounded-2xl border border-champagne p-6 space-y-3 h-fit text-xs">
+        <h2 class="font-serif text-2xl text-charcoal">Post a Review / Styling Tip</h2>
+        <select id="revShop" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne"></select>
+        <select id="revRating" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne">
+          <option value="5">★★★★★ (5/5)</option><option value="4">★★★★☆ (4/5)</option><option value="3">★★★☆☆ (3/5)</option>
+        </select>
+        <textarea id="revText" required rows="3" placeholder="Share fit tips or delivery experience..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne"></textarea>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-charcoal hover:bg-gold text-ivory uppercase tracking-[0.14em] font-medium">Post to Town Forum</button>
+      </form>
+      <div id="communityFeed" class="lg:col-span-7 space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 5: LENDER MODE (AI Featured + AI Auto Shop Intro/Location)       -->
+  <!-- ===================================================================== -->
+  <main id="view-lender" class="hidden flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 space-y-6">
+    <div class="border-b border-champagne pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <p class="text-[10px] tracking-[0.26em] uppercase text-gold font-medium">P2P Lender Studio — AI Featured</p>
+        <h1 class="font-serif text-3xl sm:text-4xl text-charcoal">Lender Mode</h1>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button onclick="switchLenderTab('ai')" id="ltab-ai" class="lender-tab px-4 py-1.5 rounded-full bg-charcoal text-ivory">AI Listing Helper</button>
+        <button onclick="switchLenderTab('shop')" id="ltab-shop" class="lender-tab px-4 py-1.5 rounded-full bg-paper border border-champagne">Shop Storefront (AI)</button>
+      </div>
+    </div>
+
+    <div id="lpanel-ai" class="grid lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-paper rounded-2xl border border-champagne p-6 space-y-4 text-xs">
+        <h2 class="font-serif text-2xl text-charcoal">AI Vibe Listing Assistant</h2>
+        <textarea id="aiVibe" rows="3" placeholder="e.g. pink sequin rooftop birthday dress, size S" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne"></textarea>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="document.getElementById('aiVibe').value='pink sequin rooftop birthday dress, size S'" class="px-2.5 py-1 rounded-full bg-champagne/60">Pink sequin</button>
+          <button type="button" onclick="document.getElementById('aiVibe').value='white linen beach resort maxi, size M'" class="px-2.5 py-1 rounded-full bg-champagne/60">Beach linen</button>
+        </div>
+        <button onclick="generateAiListing()" class="w-full py-2.5 rounded-full bg-charcoal hover:bg-gold text-ivory uppercase tracking-[0.14em] font-medium">Generate with AI</button>
+      </div>
+      <form onsubmit="publishLenderItem(event)" class="lg:col-span-7 bg-paper rounded-2xl border border-champagne p-6 space-y-3 text-xs">
+        <h3 class="font-serif text-2xl text-charcoal">Listing Preview</h3>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input id="aiTitle" required type="text" placeholder="Title" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+          <input id="aiPrice" required type="number" value="490" placeholder="Daily Price (THB)" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+          <select id="aiCat" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne">
+            <option>Outfits</option><option>Accessories</option><option>Bags</option><option>Shoes</option><option>Cameras</option>
+          </select>
+          <input id="aiLoc" required type="text" value="Ari, Bangkok" placeholder="Location" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+        </div>
+        <textarea id="aiDesc" rows="2" placeholder="AI-generated description..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne"></textarea>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-gold text-ivory uppercase tracking-[0.14em] font-medium hover:bg-charcoal">Add Directly to Live Catalog</button>
+      </form>
+    </div>
+
+    <div id="lpanel-shop" class="hidden bg-paper rounded-2xl border border-champagne p-6 space-y-4 text-xs">
+      <h2 class="font-serif text-2xl text-charcoal">AI Auto-Generated Shop Storefront Intro & Location</h2>
+      <p class="text-warmgrey">Every shop has a branded storefront, AI-generated intro & location, ratings, completed rentals, response time, policies, verified badge, and chat options.</p>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <input id="shopGenName" type="text" value="Nicha's Closet" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+        <input id="shopGenLoc" type="text" value="Ari, Bangkok" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+      </div>
+      <button onclick="generateShopIntro()" class="px-6 py-2.5 rounded-full bg-charcoal text-ivory uppercase tracking-[0.14em]">Auto-Generate Intro with AI</button>
+      <textarea id="shopGenIntro" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne" placeholder="Click Auto-Generate Intro with AI..."></textarea>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 6: JOIN AS BUSINESS                                              -->
+  <!-- ===================================================================== -->
+  <main id="view-business" class="hidden flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-10 space-y-8">
+    <div class="text-center max-w-2xl mx-auto space-y-2">
+      <p class="text-[10px] tracking-[0.26em] uppercase text-gold font-medium">Partner Boutiques</p>
+      <h1 class="font-serif text-3xl sm:text-5xl text-charcoal">Join as Business</h1>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="bg-paper rounded-2xl border border-gold p-7 space-y-4 text-xs">
+        <p class="text-gold uppercase tracking-[0.2em]">Partner Plan</p>
+        <p class="font-serif text-4xl text-charcoal">999 THB <span class="text-sm font-sans text-warmgrey">/ month</span></p>
+        <ul class="space-y-1.5 text-warmgrey">
+          <li>• Branded storefront & Town plaza building</li>
+          <li>• Anti double-book calendar & order console</li>
+          <li>• Delivery & payout management</li>
+        </ul>
+        <button onclick="toast('Application Sent','Our team will review your shop and send console access.')" class="w-full py-3 rounded-full bg-charcoal text-ivory uppercase tracking-[0.14em]">Apply to Join</button>
+      </div>
+      <div class="bg-paper rounded-2xl border border-champagne p-7 space-y-4 text-xs">
+        <p class="text-warmgrey uppercase tracking-[0.2em]">Existing Partner</p>
+        <h2 class="font-serif text-2xl text-charcoal">Business Sign In</h2>
+        <form onsubmit="event.preventDefault();document.getElementById('bizLinkBox').classList.remove('hidden');toast('Ready','Open your Shop Console in a new tab.')" class="space-y-3">
+          <input type="email" required placeholder="owner@shop.com" class="w-full px-4 py-2.5 rounded-xl bg-white border border-champagne" />
+          <input type="password" required placeholder="Password" class="w-full px-4 py-2.5 rounded-xl bg-white border border-champagne" />
+          <button type="submit" class="w-full py-3 rounded-full border border-charcoal hover:bg-charcoal hover:text-ivory uppercase tracking-[0.14em]">Sign In</button>
+        </form>
+        <div id="bizLinkBox" class="hidden">
+          <a href="https://share.gemini.google/k5KpttyfvJcW" target="_blank" rel="noopener noreferrer" class="block text-center py-2.5 rounded-full bg-gold text-ivory">Open Shop Console ↗</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 7: AUTH, PDPA, ONBOARDING & AVATAR STUDIO                        -->
+  <!-- ===================================================================== -->
+  <main id="view-profile" class="hidden flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-10">
+    <div class="bg-paper rounded-3xl border border-champagne overflow-hidden shadow-sm grid md:grid-cols-12">
+      <div class="hidden md:flex md:col-span-5 bg-charcoal text-ivory p-8 flex-col justify-between">
+        <div><p class="font-serif text-3xl tracking-[0.12em]">THE RENTAL</p><p class="text-[10px] tracking-[0.22em] uppercase text-gold mt-1">Verified Membership</p></div>
+        <div class="space-y-2"><p class="font-serif italic text-2xl leading-snug">"Every occasion deserves a wardrobe without waste."</p><p class="text-xs text-ivory/75">— Ploy S., Verified Member in Bangkok</p></div>
+        <p class="text-[10px] uppercase tracking-[0.16em] text-ivory/50">PDPA Protected</p>
+      </div>
+      <div class="md:col-span-7 p-6 sm:p-10 space-y-5">
+        <div id="authProgressBar" class="hidden text-[10px] tracking-[0.14em] uppercase text-gold font-medium flex items-center gap-2">
+          <span id="authProgressText">Step 2 of 3</span><span class="flex-1 h-1 bg-champagne rounded-full overflow-hidden"><span class="block w-2/3 h-full bg-gold"></span></span>
+        </div>
+
+        <!-- Step 1: PDPA -->
+        <div id="pstep-pdpa" class="space-y-4">
+          <h2 class="font-serif text-3xl">Terms, Conditions & PDPA Consent</h2>
+          <p class="text-xs text-warmgrey">To sign up, please accept:</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-xs">
+            <li>Personal data & ID card uploads are protected under Thailand's PDPA and used solely for rental verification.</li>
+            <li>Items must be returned on time via Lalamove, Grab, Flash Express, Thai Post EMS, or Meetup.</li>
+          </ul>
+          <label class="flex items-start gap-2 text-xs cursor-pointer"><input id="pdpaChk" type="checkbox" onchange="const b=document.getElementById('pdpaNext');b.disabled=!this.checked;b.classList.toggle('opacity-40',!this.checked);" class="mt-0.5 accent-charcoal" /><span>I accept the Terms, Conditions & PDPA Consent.</span></label>
+          <button id="pdpaNext" disabled onclick="setProfStep('signup')" class="opacity-40 px-7 py-2.5 rounded-full bg-charcoal text-ivory text-xs uppercase tracking-[0.14em]">Accept & Continue</button>
+        </div>
+
+        <!-- Step 2: Sign Up -->
+        <div id="pstep-signup" class="hidden space-y-4">
+          <h2 class="font-serif text-3xl">Create Account</h2>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <button type="button" onclick="toast('SSO','Google Sign-In triggered.')" class="py-2 rounded-xl bg-white border border-champagne">Google</button>
+            <button type="button" onclick="toast('SSO','Apple Sign-In triggered.')" class="py-2 rounded-xl bg-white border border-champagne">Apple</button>
+            <button type="button" onclick="toast('SSO','LINE Login triggered.')" class="py-2 rounded-xl bg-white border border-champagne">LINE</button>
+          </div>
+          <div class="text-center text-[10px] uppercase tracking-[0.14em] text-warmgrey">or continue with email</div>
+          <form onsubmit="handleSignUp(event)" class="space-y-3 text-sm">
+            <input id="suEmail" type="email" required placeholder="Email address" class="w-full px-4 py-2.5 rounded-xl bg-white border border-champagne" />
+            <div class="relative">
+              <input id="suPass" type="password" required minlength="8" oninput="document.getElementById('suStrength').style.width=Math.min(100,this.value.length*11)+'%'" placeholder="Password (min 8 chars)" class="w-full px-4 py-2.5 rounded-xl bg-white border border-champagne pr-10" />
+              <button type="button" onclick="const i=document.getElementById('suPass');i.type=i.type==='password'?'text':'password'" class="absolute right-3 top-1/2 -translate-y-1/2 text-warmgrey"><i data-lucide="eye" class="w-4 h-4"></i></button>
+            </div>
+            <div class="h-1 bg-champagne rounded-full overflow-hidden"><div id="suStrength" class="h-full w-0 bg-gold transition-all"></div></div>
+            <button type="submit" class="w-full py-3 rounded-full bg-charcoal hover:bg-gold text-ivory text-xs uppercase tracking-[0.14em]">Create account</button>
+          </form>
+          <p class="text-xs text-warmgrey text-center">Already have an account? <button onclick="setProfStep('login')" class="text-gold underline">Log in</button></p>
+        </div>
+
+        <!-- Step 2b: Log In -->
+        <div id="pstep-login" class="hidden space-y-4">
+          <h2 class="font-serif text-3xl">Log In</h2>
+          <form onsubmit="event.preventDefault();toast('Logged In','Welcome back!');setProfStep('avatar')" class="space-y-3 text-sm">
+            <input type="email" required placeholder="Email address" class="w-full px-4 py-2.5 rounded-xl bg-white border border-champagne" />
+            <div>
+              <div class="flex justify-between text-[11px] mb-1"><span class="text-warmgrey">Password</span><button type="button" onclick="toast('Reset Link','Password reset email sent.')" class="text-gold underline">Forgot password?</button></div>
+              <input type="password" required placeholder="Password" class="w-full px-4 py-2.5 rounded-xl bg-white border border-champagne" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-full bg-charcoal hover:bg-gold text-ivory text-xs uppercase tracking-[0.14em]">Log in</button>
+          </form>
+          <p class="text-xs text-warmgrey text-center">New here? <button onclick="setProfStep('signup')" class="text-gold underline">Create an account</button></p>
+        </div>
+
+        <!-- Step 3: 2FA OTP -->
+        <div id="pstep-otp" class="hidden space-y-4">
+          <h2 class="font-serif text-3xl">Verify Email (2FA Code)</h2>
+          <p class="text-xs text-warmgrey">Enter the 6-digit code sent to <strong id="otpEmailText"></strong> (demo: any 6 digits).</p>
+          <form onsubmit="event.preventDefault();setProfStep('onboarding')" class="space-y-3">
+            <input type="text" maxlength="6" required placeholder="123456" class="w-full text-center tracking-[0.4em] text-lg px-4 py-3 rounded-xl bg-white border border-champagne" />
+            <button type="submit" class="w-full py-3 rounded-full bg-charcoal text-ivory text-xs uppercase tracking-[0.14em]">Verify & Continue</button>
+          </form>
+        </div>
+
+        <!-- Step 4: Account, Address & Verification -->
+        <div id="pstep-onboarding" class="hidden space-y-3">
+          <h2 class="font-serif text-3xl">Account, Address & Verification</h2>
+          <form onsubmit="saveOnboarding(event)" class="space-y-2.5 text-xs">
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              <input id="obName" type="text" required placeholder="Full legal name (e.g., Aonkanya P.)" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+              <input id="obEmail" type="email" required placeholder="Email (auto-filled)" class="px-3.5 py-2.5 rounded-xl bg-champagne/40 border border-champagne" />
+              <input id="obPhone" type="tel" required placeholder="Phone (e.g., 081-234-5678)" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+              <input id="obAddr" type="text" required placeholder="Address (auto-filled from ID)" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+            </div>
+            <label class="flex items-center justify-between px-4 py-3 rounded-xl bg-white border border-dashed border-gold cursor-pointer">
+              <span id="obIdLabel" class="text-warmgrey">Upload Thai National ID Card or Passport</span>
+              <span class="px-3 py-1 rounded-full bg-charcoal text-ivory text-[10px]">Upload</span>
+              <input type="file" accept="image/*,.pdf" class="hidden" onchange="autoFillId(this)" />
+            </label>
+            <select id="obPay" onchange="togglePayFields()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne">
+              <option value="promptpay">PromptPay</option>
+              <option value="visa">Visa / Mastercard</option>
+            </select>
+            <input id="obPromptPay" type="text" placeholder="PromptPay Number (Phone or Citizen ID)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+            <div id="obVisa" class="hidden grid grid-cols-2 gap-2">
+              <input type="text" placeholder="Card Number" class="col-span-2 px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+              <input type="text" placeholder="MM/YY" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+              <input type="text" placeholder="CVV" class="px-3.5 py-2.5 rounded-xl bg-white border border-champagne" />
+            </div>
+            <p class="text-[11px] text-warmgrey">*Refunds will return through the app's wallet if you do not have PromptPay.</p>
+            <button type="submit" class="w-full py-3 rounded-full bg-charcoal hover:bg-gold text-ivory text-xs uppercase tracking-[0.14em]">Save & Customize Avatar</button>
+          </form>
+        </div>
+
+        <!-- Step 5: Avatar Studio -->
+        <div id="pstep-avatar" class="hidden space-y-4">
+          <div class="flex items-center justify-between"><h2 class="font-serif text-3xl">Avatar Studio</h2><button onclick="switchMainView('home')" class="text-xs text-gold underline">Go to Home →</button></div>
+          <div class="grid sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-5 space-y-3 text-xs">
+              <p class="uppercase tracking-[0.12em] text-warmgrey text-[10px]">Outfit Tint</p>
+              <div class="flex gap-2">
+                <button onclick="document.getElementById('avDress').setAttribute('fill','#A68A57')" class="w-7 h-7 rounded-full bg-[#A68A57]"></button>
+                <button onclick="document.getElementById('avDress').setAttribute('fill','#171615')" class="w-7 h-7 rounded-full bg-[#171615]"></button>
+                <button onclick="document.getElementById('avDress').setAttribute('fill','#8B1E2D')" class="w-7 h-7 rounded-full bg-[#8B1E2D]"></button>
+              </div>
+              <p class="uppercase tracking-[0.12em] text-warmgrey text-[10px]">Hair Shade</p>
+              <div class="flex gap-2">
+                <button onclick="document.getElementById('avHair').setAttribute('fill','#2C221E')" class="w-7 h-7 rounded-full bg-[#2C221E]"></button>
+                <button onclick="document.getElementById('avHair').setAttribute('fill','#6E4F3A')" class="w-7 h-7 rounded-full bg-[#6E4F3A]"></button>
+              </div>
+              <button onclick="toast('Avatar Saved','Saved to your profile!');switchMainView('home')" class="w-full py-2.5 rounded-full bg-charcoal text-ivory text-[11px] uppercase tracking-[0.14em]">Save & Go to Home</button>
+            </div>
+            <div class="sm:col-span-7 arch-hero"><div class="arch-hero-inner flex justify-center p-4">
+              <svg viewBox="0 0 180 220" class="w-40 h-48"><ellipse id="avHair" cx="90" cy="76" rx="42" ry="48" fill="#2C221E"/><path id="avDress" d="M58 122 L122 122 L138 205 L42 205 Z" fill="#A68A57"/><rect x="81" y="106" width="18" height="22" rx="6" fill="#EAC5B0"/><circle cx="90" cy="78" r="30" fill="#EAC5B0"/><circle cx="79" cy="78" r="3" fill="#171615"/><circle cx="101" cy="78" r="3" fill="#171615"/><path d="M82 91 Q90 97 98 91" fill="none" stroke="#8C4A47" stroke-width="2" stroke-linecap="round"/></svg>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- DRAGGABLE FLOATING FACE ICON: "Your Profile" -->
+  <div id="floatingProfileBtn" style="position:fixed; right:20px; bottom:24px; z-index:35; touch-action:none;" class="cursor-grab active:cursor-grabbing select-none flex flex-col items-center gap-1">
+    <div class="w-14 h-14 rounded-full bg-charcoal border-2 border-gold shadow-xl flex items-center justify-center text-2xl animate-float">😊</div>
+    <span class="px-2.5 py-0.5 rounded-full bg-charcoal text-ivory text-[9px] tracking-[0.12em] uppercase font-medium shadow">Your Profile</span>
+  </div>
+
+  <!-- LOCATION MODAL -->
+  <div id="locationModal" class="hidden fixed inset-0 z-50 bg-charcoal/55 flex items-center justify-center p-4">
+    <div class="bg-ivory rounded-2xl max-w-md w-full border border-champagne p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-champagne pb-3">
+        <h3 class="font-serif text-2xl">Select Location (Thailand)</h3>
+        <button onclick="closeModal('locationModal')" class="p-1.5 rounded-full hover:bg-champagne"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveLocation(event)" class="space-y-3 text-sm">
+        <select id="locProv" onchange="populateDist()" class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-champagne"></select>
+        <select id="locDist" onchange="populateSub()" class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-champagne"></select>
+        <select id="locSub" class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-champagne"></select>
+        <button type="submit" class="w-full py-3 rounded-full bg-charcoal text-ivory text-xs uppercase tracking-[0.14em]">Save & Sort by Road Distance</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- e.closet-STYLE BOOKING MODAL -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-charcoal/55 flex items-center justify-center p-0 sm:p-6">
+    <div class="bg-ivory sm:rounded-2xl max-w-5xl w-full h-full sm:h-auto sm:max-h-[92vh] overflow-y-auto border border-champagne shadow-2xl">
+      <div class="sticky top-0 z-10 bg-ivory/95 border-b border-champagne px-5 py-3.5 flex items-center justify-between">
+        <span id="pdCrumb" class="text-[10px] tracking-[0.2em] uppercase text-warmgrey">Product</span>
+        <button onclick="closeModal('productModal')" class="p-1.5 rounded-full hover:bg-champagne"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="productModalBody" class="grid md:grid-cols-2 gap-8 p-5 sm:p-8"></div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <script>
+    const LANG_NAMES = { th: 'ไทย', en: 'English', ja: '日本語' };
+    const I18N = {
+      en: { nav_home:'Home', nav_cart:'My Cart', nav_tracking:'Order Tracking', nav_community:'Community', nav_lender:'Lender Mode', nav_business:'Join as Business', hero_eyebrow:"All Thailand's fashion rental products in one place", hero_title:'What are you dressing for?', hero_sub:'Discover verified Thai fashion rental boutiques & P2P closets across Thailand.' },
+      th: { nav_home:'หน้าแรก', nav_cart:'ตะกร้าของฉัน', nav_tracking:'ติดตามคำสั่งเช่า', nav_community:'คอมมูนิตี้', nav_lender:'โหมดผู้ให้เช่า', nav_business:'เข้าร่วมเป็นธุรกิจ', hero_eyebrow:'รวมสินค้าแฟชั่นเช่าทั่วประเทศไทยไว้ในที่เดียว', hero_title:'วันนี้คุณแต่งตัวไปงานไหน?', hero_sub:'ค้นพบร้านเช่าชุดแฟชั่นทั่วไทย จัดส่งด่วนภายในวันเดียว' },
+      ja: { nav_home:'ホーム', nav_cart:'カート', nav_tracking:'注文追跡', nav_community:'コミュニティ', nav_lender:'出品者モード', nav_business:'ビジネス登録', hero_eyebrow:'タイ全土のファッションレンタルをひとつに', hero_title:'どんなシーンで着ますか？', hero_sub:'タイ各地のレンタルショップを発見。当日配送にも対応。' }
+    };
+    const TH_LOC = {
+      'Bangkok': { 'Thon Buri':['Bukkhalo','Talat Phlu'], 'Bang Rak':['Si Lom','Suriyawong'], 'Pathum Wan':['Lumphini','Pathum Wan'], 'Watthana':['Khlong Tan Nuea','Khlong Toei Nuea'] },
+      'Chiang Mai': { 'Mueang Chiang Mai':['Suthep','Si Phum'] },
+      'Phuket': { 'Mueang Phuket':['Talat Yai','Chalong'] }
+    };
+    const SHOPS = [
+      { id:'femme-studio', name:'Femme Studio', location:'Silom, Bangkok', province:'Bangkok', district:'Bang Rak', roadKm:6.4, rating:4.9, rentals:420, response:'~10 min', verified:true, logo:'FS', lineUrl:'https://lin.ee/z9qjwH7' },
+      { id:'nicha-closet', name:"Nicha's Closet", location:'Siam, Bangkok', province:'Bangkok', district:'Pathum Wan', roadKm:7.8, rating:4.8, rentals:185, response:'~20 min', verified:true, logo:'NC', lineUrl:'https://lin.ee/z9qjwH7' },
+      { id:'atelier-thonglor', name:'Atelier Thonglor', location:'Thonglor, Bangkok', province:'Bangkok', district:'Watthana', roadKm:11.2, rating:4.9, rentals:260, response:'~15 min', verified:true, logo:'AT', lineUrl:'https://lin.ee/z9qjwH7' },
+      { id:'lanna-archive', name:'Lanna Archive', location:'Nimman, Chiang Mai', province:'Chiang Mai', district:'Mueang Chiang Mai', roadKm:695, rating:4.8, rentals:94, response:'~30 min', verified:true, logo:'LA', lineUrl:'https://lin.ee/z9qjwH7' }
+    ];
+    const CATEGORIES = [
+      { id:'Outfits', label:'Outfits', img:'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=500&q=80' },
+      { id:'Accessories', label:'Accessories', img:'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=500&q=80' },
+      { id:'Bags', label:'Bags', img:'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=500&q=80' },
+      { id:'Shoes', label:'Shoes', img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=500&q=80' },
+      { id:'Cameras', label:'Cameras', img:'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=500&q=80' }
+    ];
+    let PRODUCTS = [
+      { id:'P-1', name:'FIREFLY-65 Silk Draped Gown', shopId:'femme-studio', category:'Outfits', occasion:'Evening', price:600, sizes:['XS','S','M'], images:['https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80','https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80'] },
+      { id:'P-2', name:'Sculpted Ivory Column Gown', shopId:'atelier-thonglor', category:'Outfits', occasion:'Wedding', price:1150, sizes:['S','M'], images:['https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80'] },
+      { id:'P-3', name:'Quilted Leather Mini Bag', shopId:'nicha-closet', category:'Bags', occasion:'Cocktail', price:650, sizes:['One Size'], images:['https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80'] },
+      { id:'P-4', name:'Champagne Silk Kitten Heels', shopId:'femme-studio', category:'Shoes', occasion:'Wedding', price:420, sizes:['36','37','38'], images:['https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=600&q=80'] },
+      { id:'P-5', name:'Baroque Pearl Drop Earrings', shopId:'atelier-thonglor', category:'Accessories', occasion:'Evening', price:250, sizes:['One Size'], images:['https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80'] },
+      { id:'P-6', name:'Canon IXY 650 Silver Digicam', shopId:'lanna-archive', category:'Cameras', occasion:'Travel', price:390, sizes:['Kit'], images:['https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80'] }
+    ];
+    const ORDER_STEPS = ['Order Placed','Payment Verified','Preparing Outfit','Out for Delivery','Delivered','Returned / Completed'];
+    let ORDERS = [{ id:'TR-2026-041', productId:'P-1', shopId:'femme-studio', courier:'Lalamove', tracking:'LLM-992817', dates:'20/12/2026 – 22/12/2026', total:1800, stepIndex:2 }];
+    let REVIEWS = [{ user:'@ploy.bkk', shop:'Femme Studio', rating:5, text:'Fast delivery in Silom! Dress arrived steamed and ready.', time:'2h ago' }];
+    let CART = JSON.parse(localStorage.getItem('tr_v3_cart') || '[]');
+    let SAVED = new Set(JSON.parse(localStorage.getItem('tr_v3_saved') || '[]'));
+    let savedLocation = JSON.parse(localStorage.getItem('tr_v3_loc') || 'null');
+    let selectedOccasion = 'All', selectedCategory = 'All', savedOnly = false, currentLang = localStorage.getItem('tr_v3_lang') || 'en';
+    const getShop = id => SHOPS.find(s => s.id === id) || SHOPS[0];
+
+    function estimateDelivery(shop) {
+      if (!savedLocation) return { label:'Shipping fee calculated at checkout', fee:null, km:9999 };
+      if (savedLocation.province === shop.province && savedLocation.district === shop.district) return { label:`~2.1 km road • Est. Delivery ฿65`, fee:65, km:2.1 };
+      if (savedLocation.province === shop.province) return { label:`~${shop.roadKm} km road • Est. Delivery ฿95`, fee:95, km:shop.roadKm };
+      return { label:`~${shop.roadKm} km road • Est. Delivery ฿140 (EMS)`, fee:140, km:shop.roadKm };
+    }
+
+    function setLanguage(l) {
+      currentLang = l; localStorage.setItem('tr_v3_lang', l);
+      document.getElementById('langLabel').textContent = LANG_NAMES[l];
+      const d = I18N[l] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      document.getElementById('langMenu').classList.add('hidden');
+    }
+    function toggleLangMenu() { document.getElementById('langMenu').classList.toggle('hidden'); }
+    function toggleDrawer(o) { document.getElementById('mobileDrawer').classList.toggle('hidden', !o); }
+
+    function switchMainView(v) {
+      ['home','cart','tracking','community','lender','business','profile'].forEach(x => {
+        document.getElementById(`view-${x}`).classList.toggle('hidden', x !== v);
+        const n = document.getElementById(`nav-${x}`);
+        if (n) { n.classList.toggle('border-b', x === v); n.classList.toggle('border-gold', x === v); n.classList.toggle('text-charcoal', x === v); }
+      });
+      if (v === 'cart') renderCart();
+      if (v === 'tracking') renderTracking();
+      if (v === 'community') renderCommunity();
+      if (v === 'profile') setProfStep('pdpa');
+      window.scrollTo({ top:0, behavior:'smooth' }); lucide.createIcons();
+    }
+
+    function renderOccasionPills() {
+      document.getElementById('heroOccasionPills').innerHTML = ['All','Evening','Wedding','Cocktail','Travel'].map(o =>
+        `<button type="button" onclick="selectedOccasion='${o}';renderOccasionPills();renderCuratedGrid();" class="px-4 py-1.5 rounded-full text-[11px] uppercase border ${selectedOccasion===o?'bg-charcoal text-ivory border-charcoal':'bg-paper text-warmgrey border-champagne hover:border-gold'}">${o==='All'?'All Occasions':o}</button>`
+      ).join('');
+    }
+    function renderCategoryArches() {
+      document.getElementById('categoryArches').innerHTML = CATEGORIES.map(c =>
+        `<button onclick="selectedCategory='${c.id}';document.getElementById('curatedHeading').textContent='${c.label} • All Shops';renderCuratedGrid();document.getElementById('curatedSection').scrollIntoView({behavior:'smooth'});" class="shrink-0 w-36 md:w-auto text-center group space-y-2.5"><div class="arch-card aspect-[3/4] p-1.5"><img src="${c.img}" onerror="this.src='https://placehold.co/360x480/E8DED0/171615?text=${c.label}'" class="w-full h-full object-cover rounded-t-full rounded-b-lg"/></div><p class="font-serif text-xl group-hover:text-gold">${c.label}</p></button>`
+      ).join('');
+    }
+    function handleHeroSearch(e) { e.preventDefault(); selectedCategory='All'; renderCuratedGrid(); document.getElementById('curatedSection').scrollIntoView({behavior:'smooth'}); }
+
+    let hoverTimer = null;
+    function startHoverSlide(img, imgs) { if (imgs.length < 2) return; let i=0; hoverTimer=setInterval(()=>{i=(i+1)%imgs.length;img.src=imgs[i];},900); }
+    function stopHoverSlide(img, first) { clearInterval(hoverTimer); img.src=first; }
+
+    function toggleSave(e, id) {
+      e.stopPropagation();
+      SAVED.has(id) ? SAVED.delete(id) : SAVED.add(id);
+      localStorage.setItem('tr_v3_saved', JSON.stringify([...SAVED]));
+      renderCuratedGrid();
+    }
+    function toggleSavedOnly() { savedOnly = !savedOnly; document.getElementById('savedOnlyBtn').classList.toggle('bg-charcoal', savedOnly); document.getElementById('savedOnlyBtn').classList.toggle('text-ivory', savedOnly); renderCuratedGrid(); }
+
+    function renderCuratedGrid() {
+      const q = (document.getElementById('heroSearchInput')?.value || '').toLowerCase();
+      const sort = document.getElementById('homeSortSelect').value;
+      let list = PRODUCTS.filter(p => {
+        if (savedOnly && !SAVED.has(p.id)) return false;
+        if (selectedCategory !== 'All' && p.category !== selectedCategory) return false;
+        if (selectedOccasion !== 'All' && p.occasion !== selectedOccasion) return false;
+        if (q && !`${p.name} ${p.category} ${p.occasion} ${getShop(p.shopId).name}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      list.sort((a,b) => {
+        const ea = estimateDelivery(getShop(a.shopId)), eb = estimateDelivery(getShop(b.shopId));
+        if (sort === 'nearest') return ea.km - eb.km;
+        if (sort === 'lowest_delivery') return (ea.fee ?? 999) - (eb.fee ?? 999);
+        if (sort === 'price_low') return a.price - b.price;
+        return 0;
+      });
+      document.getElementById('savedCountLabel').textContent = SAVED.size;
+      document.getElementById('curatedGrid').innerHTML = list.map(p => {
+        const s = getShop(p.shopId), d = estimateDelivery(s), sv = SAVED.has(p.id);
+        return `
+          <article class="product-card bg-paper rounded-2xl border border-champagne overflow-hidden flex flex-col hover:border-gold transition-colors">
+            <div onclick="openProductDetail('${p.id}')" class="aspect-[3/4] overflow-hidden bg-champagne/40 relative cursor-pointer">
+              <img src="${p.images[0]}" onmouseenter="startHoverSlide(this, ${JSON.stringify(p.images).replace(/"/g,'&quot;')})" onmouseleave="stopHoverSlide(this,'${p.images[0]}')" class="product-img-zoom w-full h-full object-cover" />
+              <button onclick="toggleSave(event,'${p.id}')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-ivory/95 border border-champagne flex items-center justify-center"><i data-lucide="heart" class="w-4 h-4 ${sv?'fill-gold text-gold':'text-charcoal'}"></i></button>
+              ${p.images.length>1?'<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-charcoal/70 text-ivory text-[9px]">Hover to slide</span>':''}
+            </div>
+            <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+              <div>
+                <h3 onclick="openProductDetail('${p.id}')" class="font-serif text-lg cursor-pointer hover:text-gold leading-snug">${p.name}</h3>
+                <p class="text-[11px] text-warmgrey">${s.name} • ${s.location}</p>
+                <p class="text-[10px] text-gold mt-1">${d.label}</p>
+              </div>
+              <div class="pt-2 border-t border-champagne space-y-2">
+                <p class="text-sm font-medium">฿${p.price.toLocaleString()}<span class="text-[11px] font-normal text-warmgrey">/day</span></p>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button onclick="addToCart('${p.id}')" class="py-2 rounded-full border border-charcoal text-[10px] uppercase">Add to Cart</button>
+                  <button onclick="bookNow('${p.id}')" class="py-2 rounded-full bg-charcoal text-ivory text-[10px] uppercase hover:bg-gold">Book Now</button>
+                </div>
+                <a href="${s.lineUrl}" target="_blank" class="block text-center py-1.5 rounded-full bg-linegreen text-white text-[10px] font-medium">Chat Shop on LINE</a>
+              </div>
+            </div>
+          </article>`;
+      }).join('') || `<p class="col-span-full text-center py-10 text-warmgrey text-sm">No matching items.</p>`;
+      lucide.createIcons();
+    }
+
+    function openLocationModal() {
+      document.getElementById('locProv').innerHTML = Object.keys(TH_LOC).map(p => `<option value="${p}">${p}</option>`).join('');
+      populateDist(); document.getElementById('locationModal').classList.remove('hidden');
+    }
+    function populateDist() { const p=document.getElementById('locProv').value; document.getElementById('locDist').innerHTML = Object.keys(TH_LOC[p]).map(d => `<option value="${d}">${d}</option>`).join(''); populateSub(); }
+    function populateSub() { const p=document.getElementById('locProv').value, d=document.getElementById('locDist').value; document.getElementById('locSub').innerHTML = TH_LOC[p][d].map(s => `<option value="${s}">${s}</option>`).join(''); }
+    function saveLocation(e) {
+      e.preventDefault();
+      savedLocation = { province:document.getElementById('locProv').value, district:document.getElementById('locDist').value, subdistrict:document.getElementById('locSub').value };
+      localStorage.setItem('tr_v3_loc', JSON.stringify(savedLocation));
+      document.getElementById('heroLocationLabel').textContent = `${savedLocation.district}, ${savedLocation.province}`;
+      document.getElementById('homeDeliveryNote').textContent = `Sorted by actual road distance from ${savedLocation.subdistrict}, ${savedLocation.district}, ${savedLocation.province}.`;
+      document.getElementById('homeSortSelect').value = 'nearest';
+      closeModal('locationModal'); renderCuratedGrid(); toast('Location Saved','Sorted nearest to furthest (actual road distance).');
+    }
+
+    function openProductDetail(id) {
+      const p = PRODUCTS.find(x => x.id === id), s = getShop(p.shopId), d = estimateDelivery(s);
+      document.getElementById('pdCrumb').textContent = `${p.category} / ${s.name}`;
+      document.getElementById('productModalBody').innerHTML = `
+        <div class="space-y-3"><div class="aspect-[3/4] rounded-xl overflow-hidden border border-champagne"><img id="pdMainImg" src="${p.images[0]}" class="w-full h-full object-cover"/></div>
+          <div class="flex gap-2">${p.images.map(im => `<img src="${im}" onclick="document.getElementById('pdMainImg').src='${im}'" class="w-16 h-20 object-cover rounded-lg border border-champagne cursor-pointer"/>`).join('')}</div>
+        </div>
+        <div class="space-y-4">
+          <p class="text-[10px] tracking-[0.2em] uppercase text-gold font-medium">${s.name} • ${s.location} • ★ ${s.rating}</p>
+          <h2 class="font-serif text-3xl">${p.name}</h2>
+          <p class="text-lg font-medium">฿${p.price.toLocaleString()} <span class="text-xs font-normal text-warmgrey">/ day</span></p>
+          <p class="text-xs text-warmgrey">${d.label}</p>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <input type="date" value="2026-12-24" class="px-3 py-2 rounded-xl bg-paper border border-champagne"/>
+            <input type="date" value="2026-12-26" class="px-3 py-2 rounded-xl bg-paper border border-champagne"/>
+          </div>
+          <div class="flex gap-2.5 pt-2">
+            <button onclick="addToCart('${p.id}');closeModal('productModal')" class="flex-1 py-3 rounded-full border border-charcoal text-xs uppercase">Add to Cart</button>
+            <button onclick="bookNow('${p.id}');closeModal('productModal')" class="flex-1 py-3 rounded-full bg-charcoal text-ivory text-xs uppercase hover:bg-gold">Book Now</button>
+          </div>
+          <a href="${s.lineUrl}" target="_blank" class="block text-center py-2.5 rounded-full bg-linegreen text-white text-xs font-medium">Chat Shop on LINE</a>
+        </div>`;
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function addToCart(id) {
+      const p = PRODUCTS.find(x => x.id === id), ex = CART.find(c => c.id === id);
+      if (ex) ex.qty += 1; else CART.push({ id:p.id, shopId:p.shopId, name:p.name, price:p.price, days:3, qty:1, courier:'Lalamove', selected:true, img:p.images[0] });
+      saveCart(); toast('Added to Cart', p.name);
+    }
+    function saveCart() { localStorage.setItem('tr_v3_cart', JSON.stringify(CART)); document.getElementById('navCartBadge').textContent = CART.reduce((s,c)=>s+c.qty,0); }
+    function renderCart() {
+      const w = document.getElementById('cartGroupsContainer');
+      if (!CART.length) { w.innerHTML = `<div class="bg-paper rounded-2xl border border-champagne p-10 text-center space-y-3"><p class="font-serif text-2xl">Your cart is empty.</p><button onclick="switchMainView('home')" class="px-6 py-2 rounded-full bg-charcoal text-ivory text-xs uppercase">Browse Outfits</button></div>`; updateCartTotals(); return; }
+      const byShop = {}; CART.forEach((c,idx) => { (byShop[c.shopId] = byShop[c.shopId] || []).push({...c, idx}); });
+      w.innerHTML = Object.entries(byShop).map(([sid, items]) => {
+        const s = getShop(sid);
+        return `<div class="bg-paper rounded-2xl border border-champagne overflow-hidden">
+          <div class="px-5 py-3 bg-champagne/40 border-b border-champagne flex items-center justify-between text-xs font-medium"><span>${s.name} • ${s.location}</span><a href="${s.lineUrl}" target="_blank" class="text-[10px] text-emerald-700 underline">Chat LINE</a></div>
+          <div class="divide-y divide-champagne/60">${items.map(it => `
+            <div class="p-4 flex flex-wrap items-center gap-3 text-xs">
+              <input type="checkbox" ${it.selected?'checked':''} onchange="CART[${it.idx}].selected=this.checked;saveCart();updateCartTotals();" class="w-4 h-4 accent-charcoal"/>
+              <img src="${it.img}" class="w-12 h-16 rounded-lg object-cover border border-champagne"/>
+              <div class="flex-1 min-w-[140px]"><p class="font-serif text-lg leading-tight">${it.name}</p><p class="text-warmgrey">฿${it.price}/day</p></div>
+              <select onchange="CART[${it.idx}].courier=this.value;saveCart();" class="px-2 py-1 rounded-lg bg-white border border-champagne text-[11px]"><option ${it.courier==='Lalamove'?'selected':''}>Lalamove</option><option ${it.courier==='Grab Express'?'selected':''}>Grab Express</option><option ${it.courier==='Thai Post EMS'?'selected':''}>Thai Post EMS</option></select>
+              <div class="flex items-center gap-1.5"><button onclick="CART[${it.idx}].days=Math.max(1,CART[${it.idx}].days-1);saveCart();renderCart();" class="w-6 h-6 rounded-full border border-champagne">-</button><span>${it.days}d</span><button onclick="CART[${it.idx}].days++;saveCart();renderCart();" class="w-6 h-6 rounded-full border border-champagne">+</button></div>
+              <button onclick="CART.splice(${it.idx},1);saveCart();renderCart();" class="text-warmgrey hover:text-charcoal">✕</button>
+            </div>`).join('')}
+          </div></div>`;
+      }).join('');
+      updateCartTotals();
+    }
+    function toggleCartSelectAll(v) { CART.forEach(c=>c.selected=v); saveCart(); renderCart(); }
+    function updateCartTotals() {
+      const sel = CART.filter(c=>c.selected), tot = sel.reduce((s,c)=>s+c.price*c.days*c.qty,0), pct = Math.min(100,Math.round(tot/20));
+      document.getElementById('cartSelectedCount').textContent = sel.length;
+      document.getElementById('cartSubtotalText').textContent = `฿${tot.toLocaleString()}`;
+      document.getElementById('freeDelBar').style.width = `${pct}%`; document.getElementById('freeDelPct').textContent = `${pct}%`;
+      document.getElementById('freeDelLabel').textContent = tot>=2000 ? 'Free Messenger Delivery Unlocked!' : `Add ฿${(2000-tot).toLocaleString()} more for Free Messenger Delivery`;
+    }
+    function checkoutSelectedCart() {
+      const sel = CART.filter(c=>c.selected); if (!sel.length) return toast('Select Items','Choose at least one item.');
+      sel.forEach(c => ORDERS.unshift({ id:`TR-2026-0${Math.floor(42+Math.random()*55)}`, productId:c.id, shopId:c.shopId, courier:c.courier||'Lalamove', tracking:`TRK-${Math.floor(100000+Math.random()*899999)}`, dates:`${c.days}-day rental`, total:c.price*c.days*c.qty, stepIndex:0 }));
+      CART = CART.filter(c=>!c.selected); saveCart(); document.getElementById('navTrackBadge').textContent = ORDERS.length; switchMainView('tracking'); toast('Checkout Complete','View your order in Order Tracking.');
+    }
+    function bookNow(id) {
+      const p = PRODUCTS.find(x=>x.id===id);
+      ORDERS.unshift({ id:`TR-2026-0${Math.floor(42+Math.random()*55)}`, productId:p.id, shopId:p.shopId, courier:'Lalamove', tracking:`LLM-${Math.floor(100000+Math.random()*899999)}`, dates:'3-day rental', total:p.price*3, stepIndex:0 });
+      document.getElementById('navTrackBadge').textContent = ORDERS.length; switchMainView('tracking'); toast('Order Placed','Live status tracking ready.');
+    }
+
+    function renderTracking() {
+      const sim = document.getElementById('simAdminToggle')?.checked;
+      document.getElementById('trackingOrdersList').innerHTML = ORDERS.map((o,idx) => {
+        const p = PRODUCTS.find(x=>x.id===o.productId) || PRODUCTS[0], s = getShop(o.shopId);
+        return `<div class="bg-paper rounded-2xl border border-champagne p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-champagne pb-4">
+            <div class="flex items-center gap-4"><img src="${p.images[0]}" class="w-14 h-18 rounded-xl object-cover border border-champagne"/>
+              <div class="text-xs space-y-0.5"><p class="text-[10px] tracking-[0.16em] uppercase text-gold font-medium">${o.id}</p><p class="font-serif text-xl">${p.name}</p><p class="text-warmgrey">${s.name} • ${o.courier} (${o.tracking}) • ฿${o.total.toLocaleString()}</p></div>
+            </div>
+            ${sim ? `<button onclick="ORDERS[${idx}].stepIndex=Math.min(5,ORDERS[${idx}].stepIndex+1);renderTracking();" class="px-4 py-2 rounded-full border border-gold text-gold text-[10px] uppercase">Admin: Advance Status</button>` : `<span class="px-3 py-1 rounded-full bg-champagne/60 text-[10px] uppercase text-warmgrey">Read-Only View</span>`}
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-[10px]">${ORDER_STEPS.map((st,i)=>`<div class="p-2.5 rounded-xl border ${i<=o.stepIndex?'border-gold bg-champagne/50 font-medium':'border-champagne text-warmgrey/70'}"><span class="block text-[9px] text-gold">0${i+1}</span>${st}</div>`).join('')}</div>
+          <div class="flex flex-wrap gap-2"><a href="mailto:aonkanya0040@gmail.com?subject=Order%20${o.id}" class="px-4 py-2 rounded-full bg-charcoal text-ivory text-[10px] uppercase">Email Shop</a><a href="${s.lineUrl}" target="_blank" class="px-4 py-2 rounded-full bg-linegreen text-white text-[10px] uppercase">Notify via LINE</a></div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderCommunity() {
+      document.getElementById('gogoTownBuildings').innerHTML = [...SHOPS, {id:'post',name:'Rental Post Office',location:'Lalamove • Grab • EMS',rating:5.0,rentals:1200,logo:'PO'}].map(s =>
+        `<button onclick="selectedCategory='All';switchMainView('home');" class="bg-paper rounded-2xl border-2 border-gold/60 p-4 text-center space-y-1.5 shadow-sm hover:-translate-y-1 transition-transform"><div class="w-11 h-11 mx-auto rounded-full bg-charcoal text-ivory font-serif flex items-center justify-center">${s.logo}</div><p class="font-serif text-lg leading-tight">${s.name}</p><p class="text-[10px] text-warmgrey">${s.location}</p><p class="text-[10px] text-gold font-medium">★ ${s.rating} • ${s.rentals} rentals</p></button>`
+      ).join('');
+      document.getElementById('revShop').innerHTML = SHOPS.map(s=>`<option>${s.name}</option>`).join('');
+      document.getElementById('communityFeed').innerHTML = REVIEWS.map(r => `<div class="bg-paper rounded-2xl border border-champagne p-4 text-xs space-y-1"><div class="flex justify-between"><strong>${r.user} → ${r.shop}</strong><span class="text-gold">${'★'.repeat(r.rating)}</span></div><p class="text-warmgrey">${r.text}</p><p class="text-[10px] text-warmgrey/70">${r.time}</p></div>`).join('');
+    }
+    function submitReview(e) { e.preventDefault(); REVIEWS.unshift({user:'@you',shop:document.getElementById('revShop').value,rating:Number(document.getElementById('revRating').value),text:document.getElementById('revText').value,time:'Just now'}); document.getElementById('revText').value=''; renderCommunity(); toast('Posted','Review added to Town Forum!'); }
+
+    function switchLenderTab(t) { ['ai','shop'].forEach(x=>{ document.getElementById(`lpanel-${x}`).classList.toggle('hidden',x!==t); document.getElementById(`ltab-${x}`).className = x===t?'lender-tab px-4 py-1.5 rounded-full bg-charcoal text-ivory':'lender-tab px-4 py-1.5 rounded-full bg-paper border border-champagne'; }); }
+    function generateAiListing() {
+      const v = document.getElementById('aiVibe').value.trim() || 'pink sequin rooftop birthday dress, size S';
+      document.getElementById('aiTitle').value = v.split(',')[0].replace(/\b\w/g,c=>c.toUpperCase());
+      document.getElementById('aiPrice').value = v.toLowerCase().includes('linen') ? 390 : 590;
+      document.getElementById('aiDesc').value = `AI-generated description: ${v}. Cleaned, steamed, ready for Lalamove, Grab, or Thai Post EMS.`;
+      toast('AI Generated','Preview ready to publish.');
+    }
+    function publishLenderItem(e) {
+      e.preventDefault();
+      PRODUCTS.unshift({ id:`P-${Date.now()}`, name:document.getElementById('aiTitle').value, shopId:'nicha-closet', category:document.getElementById('aiCat').value, occasion:'Evening', price:Number(document.getElementById('aiPrice').value), sizes:['S','M'], images:['https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=600&q=80'] });
+      toast('Published','New listing added to Home catalog!'); switchMainView('home'); renderCuratedGrid();
+    }
+    function generateShopIntro() {
+      const n = document.getElementById('shopGenName').value || 'My Closet', l = document.getElementById('shopGenLoc').value || 'Bangkok';
+      document.getElementById('shopGenIntro').value = `Welcome to ${n}, a curated fashion rental storefront in ${l}. Fast same-day courier dispatch, professionally steamed garments, and responsive support.`;
+      toast('AI Generated','Shop intro & location created.');
+    }
+
+    function setProfStep(s) {
+      ['pdpa','signup','login','otp','onboarding','avatar'].forEach(x=>document.getElementById(`pstep-${x}`).classList.toggle('hidden',x!==s));
+      document.getElementById('authProgressBar').classList.toggle('hidden', !['otp','onboarding'].includes(s));
+      lucide.createIcons();
+    }
+    function handleSignUp(e) { e.preventDefault(); const em = document.getElementById('suEmail').value; document.getElementById('otpEmailText').textContent=em; document.getElementById('obEmail').value=em; setProfStep('otp'); }
+    function autoFillId(i) { document.getElementById('obIdLabel').textContent = i.files[0]?.name || 'ID Verified'; if (!document.getElementById('obName').value) document.getElementById('obName').value='Aonkanya P.'; if (!document.getElementById('obAddr').value) document.getElementById('obAddr').value='128 Sathorn Soi 10, Silom, Bangkok 10500'; toast('ID Verified','Name & address auto-filled.'); }
+    function togglePayFields() { const v=document.getElementById('obPay').value; document.getElementById('obPromptPay').classList.toggle('hidden',v!=='promptpay'); document.getElementById('obVisa').classList.toggle('hidden',v!=='visa'); }
+    function saveOnboarding(e) { e.preventDefault(); localStorage.setItem('tr_v3_profile', JSON.stringify({name:document.getElementById('obName').value,email:document.getElementById('obEmail').value})); setProfStep('avatar'); toast('Verified','Profile saved!'); }
+    function openProfileSettings() { switchMainView('profile'); setProfStep('onboarding'); }
+    function resetDemoData() { localStorage.clear(); location.reload(); }
+
+    function initDraggableProfileBtn() {
+      const el = document.getElementById('floatingProfileBtn');
+      let dragging=false, moved=false, sx=0, sy=0, ox=0, oy=0;
+      const start = e => { dragging=true; moved=false; const p=e.touches?e.touches[0]:e; const r=el.getBoundingClientRect(); sx=p.clientX; sy=p.clientY; ox=r.left; oy=r.top; el.style.right='auto'; el.style.bottom='auto'; el.style.left=ox+'px'; el.style.top=oy+'px'; };
+      const move = e => { if(!dragging)return; const p=e.touches?e.touches[0]:e; const dx=p.clientX-sx, dy=p.clientY-sy; if(Math.abs(dx)>5||Math.abs(dy)>5)moved=true; el.style.left=`${Math.max(8,Math.min(window.innerWidth-90,ox+dx))}px`; el.style.top=`${Math.max(8,Math.min(window.innerHeight-90,oy+dy))}px`; };
+      const end = () => { if(!dragging)return; dragging=false; if(!moved) switchMainView('profile'); };
+      el.addEventListener('mousedown', start); window.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+      el.addEventListener('touchstart', start, {passive:true}); window.addEventListener('touchmove', move, {passive:false}); window.addEventListener('touchend', end);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function toast(t, m) { const w=document.getElementById('toastWrap'), d=document.createElement('div'); d.className='fade-in pointer-events-auto bg-charcoal text-ivory px-4 py-3 rounded-xl border border-gold/40 shadow-xl text-xs'; d.innerHTML=`<p class="font-medium text-gold">${t}</p><p class="text-ivory/85 mt-0.5">${m}</p>`; w.appendChild(d); setTimeout(()=>d.remove(),3200); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage(currentLang);
+      renderOccasionPills();
+      renderCategoryArches();
+      renderCuratedGrid();
+      saveCart();
+      initDraggableProfileBtn();
+      document.getElementById('navTrackBadge').textContent = ORDERS.length;
+      if (savedLocation) document.getElementById('heroLocationLabel').textContent = `${savedLocation.district}, ${savedLocation.province}`;
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
